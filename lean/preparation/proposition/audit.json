@@ -1,0 +1,109 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "One state is allowed as a candidate. Every shifted sequence takes both output values, since a sufficiently large power of two and its successor have opposite parities and both lie above the shift. Unreachable states of a competitor count toward its cardinality.",
+      "clause": "finite-binary-dfao",
+      "conclusion": "The model preserves the eligible state counts. A DFAO with a larger output alphabet can recode its outputs into the two required values on all reached states, with arbitrary binary outputs elsewhere.",
+      "definitions": "The start is an element of the carrier, the step takes a state and a bit, and the output is a bit. The finite alphabet is represented by Bool and cardinality by Fintype.card.",
+      "dependencies": "FrozenTarget.lean lines 15–19 and 59–66 define the model and finite quantification. The pinned DFAO extends Mathlib's DFA. Acceptance plays no role in reading a DFAO output.",
+      "hypotheses": "The paper specifies a finite nonempty state set and total transition and output maps for a DFAO. The frozen proposition supplies finiteness separately, and the start supplies nonemptiness.",
+      "nonvacuity": "The reachable profile automaton supplies a finite nonempty witness for each shift.",
+      "quantifiers": "The target ranges over finite carriers and machines. On each carrier its step is defined for every state and each Boolean input, and its output is defined at every state.",
+      "scope_and_credit": "Moradi, Rampersad and Shallit, arXiv:2512.10017v5, Section 1, p. 2, Original.txt lines 53–60. Section 2's later convention on omitted dead states describes recognizers. https://arxiv.org/pdf/2512.10017v5#page=2",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Empty input and every all-zero word must output the Thue–Morse value at the shift. Any finite number of initial zeros is allowed. The criterion concerns outputs, so an arbitrary correct competitor can visit different states on differently padded inputs.",
+      "clause": "all-padded-msd-first-words",
+      "conclusion": "The frozen value depends on the integer represented. In particular, each padded representation receives the same output as its unpadded representation.",
+      "definitions": "The evaluator starts at the given state and folds transitions left to right before applying the output. The head digit has weight two to the length of the remainder. The empty list has value zero.",
+      "dependencies": "FrozenTarget.lean lines 21–36 and 63–65. The pinned Upstream.lean gives the same word value at lines 27–30 and proves representation existence at lines 47–59.",
+      "hypotheses": "The source requires the correct output for every representation of each integer. The original question selects most-significant-digit-first binary input.",
+      "nonvacuity": "Every natural value has a finite binary representation, and the profile witness starts at the value-zero state, which a leading zero leaves fixed.",
+      "quantifiers": "Both halves of the frozen proposition require correctness for every finite Boolean list, with no restriction on its length or first digit.",
+      "scope_and_credit": "Sections 1–2, pp. 2–4, Original.txt lines 61–72 and 138–146. https://arxiv.org/html/2512.10017v5#S2.p3.1",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Shift zero is included, and exponent zero in Biswas's special case gives shift one. Every other natural shift is covered regardless of its binary digit pattern.",
+      "clause": "thue-morse-and-all-natural-shifts",
+      "conclusion": "That fixed point has even-index value equal to the value at the halved index and odd-index value equal to its complement. The digit-sum parity obeys the same recurrence, so it is the same sequence.",
+      "definitions": "Binary recursion starts at false and toggles parity when the next binary digit is one. Adding the shift to the word value before evaluating this parity implements the requested additive shift.",
+      "dependencies": "FrozenTarget.lean lines 31–36 and 59–66. The pinned ThueMorseReducedAbelianOdd.lean defines the same parity by Nat.binaryRec. Upstream.lean line 66 applies it to the shifted word value.",
+      "hypotheses": "The paper defines the Thue–Morse word by the fixed point of the substitution sending zero to zero-one and one to one-zero, starting at zero.",
+      "nonvacuity": "The input words of value zero and one are usable at every shift, and the all-shifts theorem constructs a correct machine for each shift.",
+      "quantifiers": "The outer binder in FrozenTarget.lean line 60 ranges over every natural shift. The input value ranges over all natural numbers through finite binary words.",
+      "scope_and_credit": "Section 4.2, pp. 15 and 17, Original.txt lines 646–649 and 777–782. The multiplicative subsequences treated earlier in Section 4.2 are a separate family. https://arxiv.org/html/2512.10017v5#Thmopenproblem2",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The empty suffix probes the shift itself. At the bit length, the floor is zero. Beyond that width, the offset is zero or one, and one can occur only for a positive shift, whose offset set already contains one.",
+      "clause": "carry-offsets-and-continuations",
+      "conclusion": "The two endpoints give the floor and ceiling quotients, which differ by at most one. Every offset appears and no suffix produces an extra offset. Thus equality on every continuation is equivalent to equality of the parity profile across the offsets.",
+      "definitions": "For a suffix of length k and value v, dividing c plus v by two to the k gives the carry offset. Splitting the shifted word there adds a low-part parity by XOR, independent of the prefix.",
+      "dependencies": "Upstream.lean lines 68–152 establish the offset range and witnesses. Lines 154–181 prove the dyadic split and residual equivalence.",
+      "hypotheses": "A length-k suffix has value from zero to two to the k minus one. All those values occur because suffixes of that width may start with zero.",
+      "nonvacuity": "All-zero and all-one suffixes realize the endpoint columns, including the shared empty suffix at width zero.",
+      "quantifiers": "For each shift the offset set takes both endpoint quotients for every width from zero through the bit length, with duplicates identified.",
+      "scope_and_credit": "FrozenREADME.md lines 17–20. The finite carry-offset analysis comes from Trureturing's all-shifts proof. https://github.com/the-omega-institute/trureturing/blob/f756fd7a6fd9869b09ad875b9114a42b6a8d663d/D5/S1/Digit/ThueMorseShiftStateCount.lean#L68-L181",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The carry convention includes equality with M. When M is one there is only residue zero, and at zero shift only the false flag is admitted.",
+      "clause": "normalized-rows-and-exact-count",
+      "conclusion": "The finite-set image keeps each row once. The full profile is determined by the row and its offset-zero parity, which can be recovered uniquely since the normalized row is zero at offset zero. Each row occurs with both offset-zero parities, giving twice the number of distinct rows.",
+      "definitions": "Write the prefix value as u times M plus r. XOR each coordinate with the offset-zero parity to normalize the profile. The result is the XOR of the wrapped low parity and the original low parity, with the change between the parities of u and u plus one applied exactly on a carry.",
+      "dependencies": "Upstream.lean lines 185–197 define the same rows and count. Lines 205–298 prove the decomposition, all four high-parity combinations, injectivity and realization. The formula examines M plus c candidates over at most twice the bit length plus two offsets.",
+      "hypotheses": "All offsets are between zero and the shift, and the shift and residue are less than M. Hence at most one carry occurs. The flag is irrelevant when even the largest offset cannot carry.",
+      "nonvacuity": "High values zero, one, two, and five realize all four combinations of high parity and its change on increment. This realizes every allowed residue and flag with either offset-zero parity.",
+      "quantifiers": "For every residue from zero through M minus one, use the false flag and also the true flag if the residue plus the shift reaches M. Each row is a function on the distinct offsets.",
+      "scope_and_credit": "FrozenREADME.md lines 21–25 and FrozenTarget.lean lines 42–55. Trureturing supplies the formula and proof. https://github.com/the-omega-institute/trureturing/blob/f756fd7a6fd9869b09ad875b9114a42b6a8d663d/D5/S1/Digit/ThueMorseShiftStateCount.lean#L185-L298",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The start output handles the empty word, and processing a zero from the start returns the start. Both bits have transitions at every state.",
+      "clause": "attained-by-a-correct-dfao",
+      "conclusion": "The transition is well defined and total. Every state is reachable, the state count is the given formula, and the reached profile gives the required output on every finite input.",
+      "definitions": "The witness has one state for each normalized row and offset-zero bit. It starts at the full profile for prefix value zero, advances by replacing a prefix value n with twice n plus the new bit, and outputs the profile coordinate at the shift.",
+      "dependencies": "Upstream.lean lines 289–364 give reachability, transition, witness and run invariant. Lines 403–423 give cardinality, all-word correctness and reachability for the stated witness.",
+      "hypotheses": "The offset set is closed under taking the floor of half the sum of an offset and the new bit, as witnessed by prepending that bit to a suffix. The parity recurrence makes the new profile depend only on the old one and the input bit.",
+      "nonvacuity": "For each proposed state, the proof chooses a high value realizing the desired parity and flag, combines it with the chosen residue, and uses a finite binary word for that resulting value.",
+      "quantifiers": "For each natural shift, the first conjunct gives a finite carrier in Type and a machine on it with the stated cardinality and the right output on every word.",
+      "scope_and_credit": "FrozenREADME.md line 7 and FrozenTarget.lean lines 59–63. The explicit witness is Trureturing's machine. https://github.com/the-omega-institute/trureturing/blob/f756fd7a6fd9869b09ad875b9114a42b6a8d663d/D5/S1/Digit/ThueMorseShiftStateCount.lean#L289-L427",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The distinguishing suffix can be empty when the profiles differ at the shift itself. A competitor's extra unreachable states cannot weaken the lower bound.",
+      "clause": "universal-lower-bound",
+      "conclusion": "The reached states in the competitor form an injective image of the profile states, so the competitor has at least the claimed count. Attainment supplies equality for the minimum.",
+      "definitions": "Choose a prefix reaching each profile in the witness. Different profiles differ at an offset tested by a common finite suffix. Prefixes reaching the same state in a deterministic competitor always have equal output after a common suffix.",
+      "dependencies": "Upstream.lean lines 366–401 construct the distinguishing family on all words. Lines 405–427 apply the general finite DFAO lower bound. Biswas's pinned A382296.a382296_pow_two at lines 485–492 independently provides a witness and lower bound for shifts that are powers of two.",
+      "hypotheses": "Both concatenations are legal inputs under the source convention, and correctness on both forces the competing machine to distinguish their prefixes.",
+      "nonvacuity": "Each witness profile is attained, so the argument supplies a prefix for every counted state.",
+      "quantifiers": "For each natural shift, every competitor with a Fintype carrier in an arbitrary type universe is bounded below if it returns the target output on every finite Boolean word.",
+      "scope_and_credit": "Open Problem 2, Original.txt lines 781–782, and FrozenTarget.lean lines 64–66. The arbitrary-shift proof is Trureturing's exact_state_count. https://github.com/rnbguy/proofs/blob/16ce4723aa25449693d303600e16485884600ffc/A382296/Proof.lean#L485-L492",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Empty input has output zero, and a single one has output one. Leading zero does not change parity.",
+      "clause": "zero-shift-boundary",
+      "conclusion": "The sole normalized row is zero and the count is two. The standard two-state parity machine attains it.",
+      "definitions": "The bit length of zero is zero, M is one, the offset set consists of zero, and the only permitted residue and flag are both zero.",
+      "dependencies": "FrozenTarget.lean lines 38–55 compute the count, and the construction in Upstream.lean lines 349–364 applies at zero without a separate hypothesis.",
+      "hypotheses": "All finite words, including empty input and padded inputs, remain in the correctness condition at zero shift.",
+      "nonvacuity": "The empty word and the one-letter word with bit one show both states are needed. A zero leaves the parity state fixed, and a one toggles it.",
+      "quantifiers": "The outer natural-number binder includes shift zero. The same row and cardinality definitions apply there.",
+      "scope_and_credit": "FrozenREADME.md line 25 and both localized assumption fields explicitly record the boundary. The all-shifts theorem includes it.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "8f392b708bf42a0b0a1340669f43f7d8e4cd3e5ac79191002a623790bc1ee753",
+  "repository": "lean4human/L4H-20261217-225109-30D4-MoradiRampersadShallitOpenProblem2BinaryThueMorseShifts",
+  "reviewer_operation": "site-review-2FAr0F5jBznYclfTL8meeR75gQPV4IWW4ICcrX-tiiU",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "The supplied Original.txt matches a layout-preserving text extraction of the arXiv v5 PDF byte for byte. The HTML anchors for Open Problem 2 and the input convention resolve. The original question appears in Original.txt lines 781–782.\n\nOpen Problem 2. What is a good formula for the exact number of states in the minimal\nautomaton generating (t(i + c))i≥0 with msd-first input, as a function of c?\n\nThe question, the DFAO conventions and the fixed-point definition jointly fix the domain and output. The paper gives the upper bound of ten thirds times the shift for positive shifts in Theorem 19 and a lower bound exceeding the shift to the power 0.694 for infinitely many shifts in Theorem 20. Its A382296 citation supplies tabulated values. The frozen target answers the exact-count question with a finite formula, a matching machine and a universal lower bound. It covers all natural shifts and every padded binary word, with two states at zero. The row table uses M plus c candidates and at most twice the bit length plus two columns. The source gives no requirement for a simpler expression or an evaluation-time bound. The other open problems and the multiplicative family address different questions. Scope.md lines 3–11 and 15–18 record these distinctions.\n\nThe manuscript and target match their pinned GitHub files byte for byte. The embedded Lean source in BilingualAdmin.json and the publication request matches FrozenTarget.lean, and its SHA-256 equals the review-context digest. Upstream.lean matches the pinned Trureturing file byte for byte, with Git blob 56711b873a9b3a2fb8743ee9e20d82919d273340. I checked the pinned theorem and its dependencies in Lean 4.35.0, then checked a proof of the exact frozen proposition and a separate calculation at shift zero. The word-value equality uses list induction, the row counts agree by definitional equality, and both automata evaluate by the same left fold. The checked proof uses propext, Classical.choice and Quot.sound. As an additional finite check, partition refinement on a separate automaton that stores the low residue and two adjacent high parities agreed with the row formula and with A382296 at every shift from zero through 255. Biswas's pinned source at lines 7–13 and 485–492 gives correctness on all finite Boolean MSD-first words, exact cardinality and a universal finite-machine lower bound specifically for shifts that are powers of two. The Fibonacci convention starts with zero and one. Trureturing receives the all-shifts prior-solution credit. Biswas's localized citation correctly identifies the restricted scope.\n\nBoth localized titles, statements, sources and assumptions in BilingualAdmin.json lines 131–155 match the verified publication request and preserve the same mathematical content. The English fields match FrozenREADME.md lines 1–25 and the admin preview. The complete localization also preserves both registration-value fields, all six reference citations and locators with their Chinese versions, the prior-solution role, and the subject and tag labels. The admin preview projects English reference fields and display labels. The localized reference fields are present in the admin content. Each locale has five statement formulas and twenty-six assumption formulas. The five statement formulas are identical in order. The Chinese assumptions typeset the numeral one where English says “ones” and use one fewer inline occurrence of the word variable. Some expressions follow the prose order in each language. Both displays, the count, the shift and bit-length conditions, the inclusive carry threshold, the row equality criterion and the zero case agree. All sixty-two supplied KaTeX renders match the exact formula text, order and inline or display mode of their own locale. The two displayed equations are renders 20 and 26 in English and 51 and 57 in Chinese.",
+  "source_digest": "db69c26bb27feb7991744eadb1515d45be91e723920a0199ec67c2bd1a5459cc",
+  "target_id": "proposition"
+}

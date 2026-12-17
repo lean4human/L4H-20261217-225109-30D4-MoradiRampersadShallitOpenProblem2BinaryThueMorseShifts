@@ -1,0 +1,119 @@
+{
+  "clauses": [
+    {
+      "excerpt": "A DFAO has a finite nonempty state set, an initial state, a total transition for each input bit, and a binary output at each state.",
+      "id": "finite-binary-dfao",
+      "lean_fragment": "/-- A binary DFAO with total transitions. The start state ensures nonemptiness. -/\nstructure MoradiShiftDFAO (Q : Type u) where\n  start : Q\n  step : Q → Bool → Q\n  output : Q → Bool",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "On every finite binary word $w$, a correct DFAO outputs $t([w]_2+c)$ after reading $w$ from the most significant digit to the least significant digit. Here $[w]_2$ is the binary value of $w$. The empty word has value zero, and any number of leading zeros is allowed.",
+      "id": "all-padded-msd-first-words",
+      "lean_fragment": "/-- Run the machine from left to right, including on the empty word. -/\ndef MoradiShiftDFAO.evalOutput {Q : Type u} (A : MoradiShiftDFAO Q)\n    (word : List Bool) : Bool :=\n  A.output (word.foldl A.step A.start)\n\n/-- Most-significant-digit-first value. Leading zeros are allowed. -/\ndef MoradiShiftWordValue : List Bool → ℕ\n  | [] => 0\n  | bit :: rest => bit.toNat * 2 ^ rest.length + MoradiShiftWordValue rest\n\n/-- Parity of the binary digit sum, with value false at zero. -/\ndef MoradiShiftThueMorse : ℕ → Bool :=\n  Nat.binaryRec false fun bit _ parity => bit != parity\n\ndef MoradiShiftTarget (c : ℕ) (word : List Bool) : Bool :=\n  MoradiShiftThueMorse (MoradiShiftWordValue word + c)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For each nonnegative integer $c$, what is the exact minimum number of states of a binary DFAO generating the shifted Thue–Morse sequence $(t(i+c))_{i\\ge 0}$ with most-significant-digit-first input?",
+      "id": "thue-morse-and-all-natural-shifts",
+      "lean_fragment": "/-- Parity of the binary digit sum, with value false at zero. -/\ndef MoradiShiftThueMorse : ℕ → Bool :=\n  Nat.binaryRec false fun bit _ parity => bit != parity\n\ndef MoradiShiftTarget (c : ℕ) (word : List Bool) : Bool :=\n  MoradiShiftThueMorse (MoradiShiftWordValue word + c)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Let $L$ be the bit length of $c$, with $L=0$ when $c=0$, and set $M=2^L$. Define\n$$\nS_c=\\bigcup_{k=0}^{L}\\left\\{\\left\\lfloor\\frac{c}{2^k}\\right\\rfloor,\\left\\lceil\\frac{c}{2^k}\\right\\rceil\\right\\}.\n$$",
+      "id": "carry-offsets-and-continuations",
+      "lean_fragment": "/-- The floor and ceiling of c / 2^k for each width from zero through c.size. -/\ndef MoradiShiftOffsets (c : ℕ) : Finset ℕ :=\n  (Finset.range (c.size + 1)).biUnion fun k => {c / 2 ^ k, (c + (2 ^ k - 1)) / 2 ^ k}",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For each integer $0\\le r<M$, include the flag $e=0$, and also include $e=1$ when $r+c\\ge M$. Form a binary row indexed by $s\\in S_c$ using\n$$\nB_c(r,e)_s=t((r+s)\\bmod M)\\oplus t(r)\\oplus\\bigl(e\\,\\mathbf{1}_{r+s\\ge M}\\bigr).\n$$\nHere $\\oplus$ is XOR, and $\\mathbf{1}_{r+s\\ge M}$ equals one when $r+s\\ge M$ and zero otherwise. Let $\\mathcal{B}_c$ be the set of distinct rows, with equality at every offset. At $c=0$, the sole row is zero and the minimum is two.",
+      "id": "normalized-rows-and-exact-count",
+      "lean_fragment": "/-- A normalized row indexed by the carry offsets. -/\ndef MoradiShiftRow (c r : ℕ) (carryParity : Bool) (s : MoradiShiftOffsets c) : Bool :=\n  Bool.xor\n    (Bool.xor (MoradiShiftThueMorse ((r + s.val) % 2 ^ c.size)) (MoradiShiftThueMorse r))\n    (if 2 ^ c.size ≤ r + s.val then carryParity else false)\n\n/-- Retain each distinct row once. The true flag is allowed if a carry can occur. -/\ndef MoradiShiftRows (c : ℕ) : Finset (MoradiShiftOffsets c → Bool) :=\n  ((Finset.range (2 ^ c.size) ×ˢ (Finset.univ : Finset Bool)).filter\n    fun p => p.2 = false ∨ 2 ^ c.size ≤ p.1 + c).image\n      fun p => MoradiShiftRow c p.1 p.2\n\ndef MoradiShiftStateCount (c : ℕ) : ℕ :=\n  2 * (MoradiShiftRows c).card",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The frozen proposition gives the finite row-count formula $2|\\mathcal{B}_c|$, where $\\mathcal{B}_c$ is defined below. For every $c\\ge 0$, a correct DFAO with this many states exists, and every correct finite DFAO has at least this many states.",
+      "id": "attained-by-a-correct-dfao",
+      "lean_fragment": "def wishpool_target_prop : Prop :=\n  ∀ c : ℕ,\n    (∃ (Q : Type) (finiteQ : Fintype Q) (A : MoradiShiftDFAO Q),\n      @Fintype.card Q finiteQ = MoradiShiftStateCount c ∧\n        ∀ w : List Bool, A.evalOutput w = MoradiShiftTarget c w) ∧",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "and every correct finite DFAO has at least this many states.",
+      "id": "universal-lower-bound",
+      "lean_fragment": "    (∀ (Q : Type u) [Fintype Q] (A : MoradiShiftDFAO Q),\n      (∀ w : List Bool, A.evalOutput w = MoradiShiftTarget c w) →\n        MoradiShiftStateCount c ≤ Fintype.card Q)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "At $c=0$, the sole row is zero and the minimum is two.",
+      "id": "zero-shift-boundary",
+      "lean_fragment": "/-- The floor and ceiling of c / 2^k for each width from zero through c.size. -/\ndef MoradiShiftOffsets (c : ℕ) : Finset ℕ :=\n  (Finset.range (c.size + 1)).biUnion fun k => {c / 2 ^ k, (c + (2 ^ k - 1)) / 2 ^ k}\n\n/-- A normalized row indexed by the carry offsets. -/\ndef MoradiShiftRow (c r : ℕ) (carryParity : Bool) (s : MoradiShiftOffsets c) : Bool :=\n  Bool.xor\n    (Bool.xor (MoradiShiftThueMorse ((r + s.val) % 2 ^ c.size)) (MoradiShiftThueMorse r))\n    (if 2 ^ c.size ≤ r + s.val then carryParity else false)\n\n/-- Retain each distinct row once. The true flag is allowed if a carry can occur. -/\ndef MoradiShiftRows (c : ℕ) : Finset (MoradiShiftOffsets c → Bool) :=\n  ((Finset.range (2 ^ c.size) ×ˢ (Finset.univ : Finset Bool)).filter\n    fun p => p.2 = false ∨ 2 ^ c.size ≤ p.1 + c).image\n      fun p => MoradiShiftRow c p.1 p.2\n\ndef MoradiShiftStateCount (c : ℕ) : ℕ :=\n  2 * (MoradiShiftRows c).card",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-acb6cd78507982a09b2b7f8b45314f4f02dbba9d",
+  "reading": {
+    "en": {
+      "contribution": "The target counts the distinct rows of binary parities determined by the shift and doubles that count. Each row occurs with both possible parities at offset zero. Together these data determine the output after any continuation. They give a machine of the stated size, and any correct machine needs a different state for each distinct continuation behavior. The minimum at shift zero is two.",
+      "credit": "Delaram Moradi, Narad Rampersad and Jeffrey Shallit posed Open Problem 2. The cited Trureturing theorem proves the finite row formula for every shift. Ranadeep Biswas gives the exact count when the shift is a power of two. In that case the count is twice the Fibonacci number whose index is three more than the exponent, with indexing starting from zero.",
+      "motivation": "Shifting the Thue–Morse sequence changes the output a binary automaton must give for each input. Moradi, Rampersad and Shallit asked for a formula giving the smallest possible number of states at each shift when the digits are read from most significant to least significant and any number of leading zeros is allowed.",
+      "statement": "For each nonnegative integer $c$, what is the exact minimum number of states of a binary DFAO generating the shifted Thue–Morse sequence $(t(i+c))_{i\\ge 0}$ with most-significant-digit-first input?\n\nThe frozen proposition gives the finite row-count formula $2|\\mathcal{B}_c|$, where $\\mathcal{B}_c$ is defined below. For every $c\\ge 0$, a correct DFAO with this many states exists, and every correct finite DFAO has at least this many states.",
+      "title": "Moradi, Rampersad and Shallit’s Open Problem 2 on binary Thue–Morse shifts"
+    },
+    "zh": {
+      "contribution": "该目标将由平移量确定的二值奇偶性表中互不相同的行数乘以二。每一行都能与零偏移处的两种奇偶性分别搭配。行与这一奇偶性共同确定接上任意后续输入后的输出。用这些组合可以构造恰有公式所给状态数的自动机，任何正确的自动机也都必须用不同状态区分不同行为。平移量为零时，最少需要两个状态。",
+      "credit": "德拉拉姆·莫拉迪、纳拉德·兰珀萨德和杰弗里·沙利特提出了开放问题 2。所引 Trureturing 定理证明了适用于所有平移量的有限行计数公式。拉纳迪普·比斯瓦斯给出了平移量为二的幂时的精确状态数，即相应斐波那契数的两倍。斐波那契数从零开始编号，所取下标比幂指数大三。",
+      "motivation": "图厄–莫尔斯序列平移后，二进制自动机对每个输入应给出的输出随之改变。莫拉迪、兰珀萨德和沙利特问，在从最高有效位读到最低有效位并允许任意多个前导零的约定下，能否用公式算出每个平移量所需的最少状态数。",
+      "statement": "对每个非负整数 $c$，若输入为最高有效位优先的二进制字，生成平移后的图厄–莫尔斯序列 $(t(i+c))_{i\\ge 0}$ 的确定性有限输出自动机（DFAO）最少需要多少个状态？\n\n冻结命题给出的有限行计数公式为 $2|\\mathcal{B}_c|$，其中 $\\mathcal{B}_c$ 的定义见下文。对每个 $c\\ge 0$，都存在恰有这么多状态的正确 DFAO，且任意正确的有限 DFAO 都至少有这么多状态。",
+      "title": "Moradi、Rampersad 与 Shallit 的开放问题 2：二进制图厄–莫尔斯序列的平移"
+    }
+  },
+  "repository": "lean4human/L4H-20261217-225109-30D4-MoradiRampersadShallitOpenProblem2BinaryThueMorseShifts",
+  "review_scope": {
+    "boundary_cases": "The empty word and every all-zero word have value zero. An empty suffix tests the offset equal to the shift. Shift zero gives one normalized zero row and two states. Equality at the carry threshold triggers a carry. An exponent of zero in Biswas's result gives shift one.",
+    "correspondence": {
+      "conclusion": "For each shift, some correct finite DFAO has exactly twice the number of distinct normalized rows and every correct finite DFAO has at least that many states. At shift zero the minimum is two.",
+      "correspondence": "The finite profile of a prefix records the shifted parities at exactly the offsets testable by suffixes. Pairing the normalized row with the parity at offset zero recovers the full profile. The realizing machine advances profiles by one bit and reads the coordinate at the shift. A suffix witnessing any differing coordinate forces the corresponding prefixes into distinct states in any correct machine.",
+      "definitions": "A finite binary DFAO has a start state, total bit transitions, and an output bit on each state. A word is read from most significant to least significant. Its required output is the parity of the binary digit sum of its value plus the shift. The formula takes floor and ceiling carry offsets through the shift's bit length, forms normalized XOR rows over allowed residues and carry flags, and counts distinct rows twice.",
+      "hypotheses": "The shift is any natural number. All finite binary words, including the empty word and every amount of leading-zero padding, are in the correctness domain. Each competitor has a finite state type and total transition and output functions.",
+      "reviewer": "site-review-2FAr0F5jBznYclfTL8meeR75gQPV4IWW4ICcrX-tiiU",
+      "scope": "This reviews problem 30D4, revision 1, and its English and Simplified Chinese content. Open Problem 2 concerns additive shifts with padded binary MSD-first input. Theorems 19 and 20 give bounds and A382296 lists small values. Section 4.2 also treats multiplicative subsequences under Theorem 14. Biswas covers the specific shifts that are powers of two. The paper's request for a good formula gives no complexity threshold. The frozen formula has explicit finite bounds in terms of the shift.",
+      "source_statement": "Delaram Moradi, Narad Rampersad and Jeffrey Shallit, Complexity of Linear Subsequences of k-Automatic Sequences, arXiv:2512.10017v5 (2026), Section 4.2, Open Problem 2, p. 17, Original.txt lines 781–782. Section 1, p. 2, lines 53–72 and Section 2, p. 4, lines 138–146 specify DFAOs, all representations, digit order and the empty word. Section 4.2, p. 15, lines 646–649 defines the Thue–Morse sequence. https://arxiv.org/html/2512.10017v5#Thmopenproblem2"
+    },
+    "dependencies": "FrozenTarget.lean imports Mathlib and defines its own automaton, word value, shift and row table. Trureturing's exact_state_count, lines 403–427 at f756fd7a6fd9869b09ad875b9114a42b6a8d663d, proves attainment, reachability and the universal bound. Lean 4.35.0 checked transfer to the frozen target using the automata's shared start, step and output fields and equality of the word values and counts. Biswas's A382296.a382296_pow_two, lines 485–492 at 16ce4723aa25449693d303600e16485884600ffc, proves the special-case minimum twice the Fibonacci number indexed by the exponent plus three. https://github.com/the-omega-institute/trureturing/blob/f756fd7a6fd9869b09ad875b9114a42b6a8d663d/D5/S1/Digit/ThueMorseShiftStateCount.lean#L403-L427 https://github.com/rnbguy/proofs/blob/16ce4723aa25449693d303600e16485884600ffc/A382296/Proof.lean#L485-L492",
+    "domains": "All natural shifts, all finite lists of binary digits, and finite nonempty state sets with total Boolean transitions and outputs. The witness has a small finite state type, and the lower bound permits competitors in any type universe.",
+    "nonvacuity": "Each offset is realized by an all-zero or all-one suffix of a suitable width. Each allowed row occurs with both base parities by choosing the high prefix value from zero, one, two and five. Each resulting prefix value has a binary word, so all counted states are reachable.",
+    "preparer": "site-publication-acb6cd78507982a09b2b7f8b45314f4f02dbba9d",
+    "reviewer": "site-review-2FAr0F5jBznYclfTL8meeR75gQPV4IWW4ICcrX-tiiU",
+    "source_sha256": "db69c26bb27feb7991744eadb1515d45be91e723920a0199ec67c2bd1a5459cc",
+    "target_digest": "72b4aa7a786847c639d21fab272b42b5452862c9e549f0ac739fd68d32448237"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Delaram Moradi",
+      "Narad Rampersad",
+      "Jeffrey Shallit"
+    ],
+    "locator": "arXiv:2512.10017v5, Section 4.2, Open Problem 2, page 17",
+    "path": "README.md",
+    "prior_credit": "Delaram Moradi, Narad Rampersad and Jeffrey Shallit posed the question. Trureturing’s pinned Lean theorem exact_state_count proves that, for every natural shift including zero, twice the number of distinct normalized rows is attained by a correct padded binary MSD-first DFAO and is a lower bound for every correct finite DFAO in that model. Ranadeep Biswas proves the special case of shifts that are powers of two, including one. His formula is twice the Fibonacci number whose index is three more than the exponent, with the Fibonacci sequence indexed from zero and starting with zero and one.",
+    "revision": "acb6cd78507982a09b2b7f8b45314f4f02dbba9d",
+    "sha256": "db69c26bb27feb7991744eadb1515d45be91e723920a0199ec67c2bd1a5459cc"
+  },
+  "source_digest": "db69c26bb27feb7991744eadb1515d45be91e723920a0199ec67c2bd1a5459cc",
+  "sources": {
+    "README.md": {
+      "sha256": "db69c26bb27feb7991744eadb1515d45be91e723920a0199ec67c2bd1a5459cc"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib.Data.Finset.Union\nimport Mathlib.Data.Fintype.Pi\nimport Mathlib.Data.Fintype.Prod\nimport Mathlib.Data.Nat.Bits\n\n/-\nDefinitions of binary value, Thue–Morse parity and the finite row table adapted\nfrom Trureturing (Apache-2.0), commit f756fd7a6fd9869b09ad875b9114a42b6a8d663d,\nD5/S1/Digit/ThueMorseShiftStateCount.lean and\nD5/S1/Words/Complexity/ThueMorseReducedAbelianOdd.lean.\n-/\n\nuniverse u\n\n/-- A binary DFAO with total transitions. The start state ensures nonemptiness. -/\nstructure MoradiShiftDFAO (Q : Type u) where\n  start : Q\n  step : Q → Bool → Q\n  output : Q → Bool\n\n/-- Run the machine from left to right, including on the empty word. -/\ndef MoradiShiftDFAO.evalOutput {Q : Type u} (A : MoradiShiftDFAO Q)\n    (word : List Bool) : Bool :=\n  A.output (word.foldl A.step A.start)\n\n/-- Most-significant-digit-first value. Leading zeros are allowed. -/\ndef MoradiShiftWordValue : List Bool → ℕ\n  | [] => 0\n  | bit :: rest => bit.toNat * 2 ^ rest.length + MoradiShiftWordValue rest\n\n/-- Parity of the binary digit sum, with value false at zero. -/\ndef MoradiShiftThueMorse : ℕ → Bool :=\n  Nat.binaryRec false fun bit _ parity => bit != parity\n\ndef MoradiShiftTarget (c : ℕ) (word : List Bool) : Bool :=\n  MoradiShiftThueMorse (MoradiShiftWordValue word + c)\n\n/-- The floor and ceiling of c / 2^k for each width from zero through c.size. -/\ndef MoradiShiftOffsets (c : ℕ) : Finset ℕ :=\n  (Finset.range (c.size + 1)).biUnion fun k => {c / 2 ^ k, (c + (2 ^ k - 1)) / 2 ^ k}\n\n/-- A normalized row indexed by the carry offsets. -/\ndef MoradiShiftRow (c r : ℕ) (carryParity : Bool) (s : MoradiShiftOffsets c) : Bool :=\n  Bool.xor\n    (Bool.xor (MoradiShiftThueMorse ((r + s.val) % 2 ^ c.size)) (MoradiShiftThueMorse r))\n    (if 2 ^ c.size ≤ r + s.val then carryParity else false)\n\n/-- Retain each distinct row once. The true flag is allowed if a carry can occur. -/\ndef MoradiShiftRows (c : ℕ) : Finset (MoradiShiftOffsets c → Bool) :=\n  ((Finset.range (2 ^ c.size) ×ˢ (Finset.univ : Finset Bool)).filter\n    fun p => p.2 = false ∨ 2 ^ c.size ≤ p.1 + c).image\n      fun p => MoradiShiftRow c p.1 p.2\n\ndef MoradiShiftStateCount (c : ℕ) : ℕ :=\n  2 * (MoradiShiftRows c).card\n\n/-- Moradi, Rampersad and Shallit, Open Problem 2.\nFor every natural shift, the row count is attained and bounds every correct finite DFAO. -/\ndef wishpool_target_prop : Prop :=\n  ∀ c : ℕ,\n    (∃ (Q : Type) (finiteQ : Fintype Q) (A : MoradiShiftDFAO Q),\n      @Fintype.card Q finiteQ = MoradiShiftStateCount c ∧\n        ∀ w : List Bool, A.evalOutput w = MoradiShiftTarget c w) ∧\n    (∀ (Q : Type u) [Fintype Q] (A : MoradiShiftDFAO Q),\n      (∀ w : List Bool, A.evalOutput w = MoradiShiftTarget c w) →\n        MoradiShiftStateCount c ≤ Fintype.card Q)\n",
+    "state": "preparing",
+    "target_digest": "72b4aa7a786847c639d21fab272b42b5452862c9e549f0ac739fd68d32448237"
+  },
+  "target_id": "proposition"
+}
