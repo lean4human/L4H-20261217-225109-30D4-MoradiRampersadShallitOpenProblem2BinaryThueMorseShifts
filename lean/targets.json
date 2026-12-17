@@ -9,5 +9,35 @@
   "harness_revision": "4b61356bc65d05ed90cee2f342db5cae1e8c2381",
   "repository": "lean4human/L4H-20261217-225109-30D4-MoradiRampersadShallitOpenProblem2BinaryThueMorseShifts",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "state": "preparing",
+      "target_digest": "72b4aa7a786847c639d21fab272b42b5452862c9e549f0ac739fd68d32448237",
+      "source": {
+        "revision": "acb6cd78507982a09b2b7f8b45314f4f02dbba9d",
+        "path": "README.md",
+        "sha256": "db69c26bb27feb7991744eadb1515d45be91e723920a0199ec67c2bd1a5459cc",
+        "authors": [
+          "Delaram Moradi",
+          "Narad Rampersad",
+          "Jeffrey Shallit"
+        ],
+        "locator": "arXiv:2512.10017v5, Section 4.2, Open Problem 2, page 17",
+        "prior_credit": "Delaram Moradi, Narad Rampersad and Jeffrey Shallit posed the question. Trureturing’s pinned Lean theorem exact_state_count proves that, for every natural shift including zero, twice the number of distinct normalized rows is attained by a correct padded binary MSD-first DFAO and is a lower bound for every correct finite DFAO in that model. Ranadeep Biswas proves the special case of shifts that are powers of two, including one. His formula is twice the Fibonacci number whose index is three more than the exponent, with the Fibonacci sequence indexed from zero and starting with zero and one."
+      },
+      "reading": {
+        "en": {
+          "statement": "For each nonnegative integer $c$, what is the exact minimum number of states of a binary DFAO generating the shifted Thue–Morse sequence $(t(i+c))_{i\\ge 0}$ with most-significant-digit-first input?\n\nThe frozen proposition gives the finite row-count formula $2|\\mathcal{B}_c|$, where $\\mathcal{B}_c$ is defined below. For every $c\\ge 0$, a correct DFAO with this many states exists, and every correct finite DFAO has at least this many states.",
+          "title": "Moradi, Rampersad and Shallit’s Open Problem 2 on binary Thue–Morse shifts",
+          "value": "The question asks for an exact count for each shift. The formula computes it from a finite table of binary carry offsets and parities determined by the shift. Distinct rows, together with the parity at offset zero, correspond to distinct behaviors on possible continuations."
+        },
+        "zh": {
+          "statement": "对每个非负整数 $c$，若输入为最高有效位优先的二进制字，生成平移后的图厄–莫尔斯序列 $(t(i+c))_{i\\ge 0}$ 的确定性有限输出自动机（DFAO）最少需要多少个状态？\n\n冻结命题给出的有限行计数公式为 $2|\\mathcal{B}_c|$，其中 $\\mathcal{B}_c$ 的定义见下文。对每个 $c\\ge 0$，都存在恰有这么多状态的正确 DFAO，且任意正确的有限 DFAO 都至少有这么多状态。",
+          "title": "Moradi、Rampersad 与 Shallit 的开放问题 2：二进制图厄–莫尔斯序列的平移",
+          "value": "原问题要求给出每个平移量对应的精确状态数。该公式通过一张由平移量决定的有限表来计算状态数，表中记录了二进制进位偏移量及相应的奇偶性。不同行与零偏移处的奇偶性相结合，对应自动机在可能的后续输入上的不同行为。"
+        }
+      }
+    }
+  }
 }
