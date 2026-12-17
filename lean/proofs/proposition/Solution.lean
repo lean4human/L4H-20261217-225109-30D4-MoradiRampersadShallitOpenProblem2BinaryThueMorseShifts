@@ -17,13 +17,25 @@ private theorem moradiShiftTarget_eq (c : ℕ) (word : List Bool) :
   simp only [MoradiShiftTarget, target, moradiShiftWordValue_eq,
     MoradiShiftThueMorse, thueMorse]
 
+private theorem moradiShiftRow_eq_carryProfile (c r : ℕ) (carryParity : Bool) :
+    MoradiShiftRow c r carryParity = carryProfile c r carryParity := by
+  funext offset
+  simp only [MoradiShiftRow, carryProfile, MoradiShiftThueMorse, thueMorse]
+
 private theorem moradiShiftStateCount_eq (c : ℕ) :
     MoradiShiftStateCount c = stateCount c := by
   have rows_eq : MoradiShiftRows c = normalizedProfiles c := by
     apply Finset.ext
     intro row
-    simp only [MoradiShiftRows, normalizedProfiles, Finset.mem_image, MoradiShiftRow,
-      carryProfile, MoradiShiftThueMorse, thueMorse] <;> rfl
+    constructor
+    · intro h
+      simp only [MoradiShiftRows, normalizedProfiles, Finset.mem_image] at h ⊢
+      obtain ⟨p, hp, hrow⟩ := h
+      exact ⟨p, hp, (moradiShiftRow_eq_carryProfile c p.1 p.2).symm.trans hrow⟩
+    · intro h
+      simp only [MoradiShiftRows, normalizedProfiles, Finset.mem_image] at h ⊢
+      obtain ⟨p, hp, hrow⟩ := h
+      exact ⟨p, hp, (moradiShiftRow_eq_carryProfile c p.1 p.2).trans hrow⟩
   exact congrArg (fun rows : Finset (MoradiShiftOffsets c → Bool) => 2 * rows.card) rows_eq
 
 theorem wishpool_solution : wishpool_target_prop := by
