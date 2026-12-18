@@ -24,18 +24,18 @@ private theorem moradiShiftRow_eq_carryProfile (c r : ℕ) (carryParity : Bool) 
 
 private theorem moradiShiftStateCount_eq (c : ℕ) :
     MoradiShiftStateCount c = stateCount c := by
+  have rowMaps_eq :
+      (fun p : ℕ × Bool => MoradiShiftRow c p.1 p.2) =
+        (fun p : ℕ × Bool => carryProfile c p.1 p.2) :=
+    funext fun p => moradiShiftRow_eq_carryProfile c p.1 p.2
   have rows_eq : MoradiShiftRows c = normalizedProfiles c := by
-    apply Finset.ext
-    intro row
-    constructor
-    · intro h
-      simp only [MoradiShiftRows, normalizedProfiles, Finset.mem_image] at h ⊢
-      obtain ⟨p, hp, hrow⟩ := h
-      exact ⟨p, hp, (moradiShiftRow_eq_carryProfile c p.1 p.2).symm.trans hrow⟩
-    · intro h
-      simp only [MoradiShiftRows, normalizedProfiles, Finset.mem_image] at h ⊢
-      obtain ⟨p, hp, hrow⟩ := h
-      exact ⟨p, hp, (moradiShiftRow_eq_carryProfile c p.1 p.2).trans hrow⟩
+    have image_eq (leftEq rightEq : DecidableEq (MoradiShiftOffsets c → Bool))
+        (pairs : Finset (ℕ × Bool)) :
+        @Finset.image _ _ leftEq (fun p => MoradiShiftRow c p.1 p.2) pairs =
+          @Finset.image _ _ rightEq (fun p => carryProfile c p.1 p.2) pairs := by
+      rw [rowMaps_eq, Subsingleton.elim leftEq rightEq]
+    delta MoradiShiftRows normalizedProfiles
+    exact image_eq _ _ _
   exact congrArg (fun rows : Finset (MoradiShiftOffsets c → Bool) => 2 * rows.card) rows_eq
 
 theorem wishpool_solution : wishpool_target_prop := by
